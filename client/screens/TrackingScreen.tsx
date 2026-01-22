@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, StyleSheet, Platform, Image, Alert, Linking, Pressable, ScrollView } from "react-native";
+import { View, StyleSheet, Platform, Image, Alert, Linking } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -8,6 +8,7 @@ import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
+import { Picker } from "@react-native-picker/picker";
 
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -394,87 +395,57 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
               <View style={styles.selectionContainer}>
                 {drivers.length > 0 ? (
                   <View style={styles.selectionGroup}>
-                    <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
-                      Driver
-                    </ThemedText>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.selectionScroll}
-                    >
-                      {drivers.map((driver) => (
-                        <Pressable
-                          key={driver.id}
-                          style={[
-                            styles.selectionChip,
-                            {
-                              backgroundColor: selectedDriverId === driver.id ? theme.accent : theme.backgroundDefault,
-                              borderColor: selectedDriverId === driver.id ? theme.accent : theme.border,
-                            },
-                          ]}
-                          onPress={() => setSelectedDriverId(driver.id)}
-                          testID={`select-driver-${driver.id}`}
-                        >
-                          <Feather
-                            name="user"
-                            size={14}
-                            color={selectedDriverId === driver.id ? theme.buttonText : theme.textSecondary}
+                    <View style={styles.pickerLabelRow}>
+                      <Feather name="user" size={16} color={theme.textSecondary} />
+                      <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
+                        Driver
+                      </ThemedText>
+                    </View>
+                    <View style={[styles.pickerContainer, { backgroundColor: theme.backgroundDefault, borderColor: theme.border }]}>
+                      <Picker
+                        selectedValue={selectedDriverId}
+                        onValueChange={(value) => setSelectedDriverId(value)}
+                        style={[styles.picker, { color: theme.text }]}
+                        dropdownIconColor={theme.textSecondary}
+                        testID="picker-driver"
+                      >
+                        {drivers.map((driver) => (
+                          <Picker.Item
+                            key={driver.id}
+                            label={`${driver.firstName} ${driver.lastName}`}
+                            value={driver.id}
                           />
-                          <ThemedText
-                            type="small"
-                            style={{
-                              color: selectedDriverId === driver.id ? theme.buttonText : theme.text,
-                              fontWeight: selectedDriverId === driver.id ? "600" : "400",
-                            }}
-                          >
-                            {driver.firstName} {driver.lastName}
-                          </ThemedText>
-                        </Pressable>
-                      ))}
-                    </ScrollView>
+                        ))}
+                      </Picker>
+                    </View>
                   </View>
                 ) : null}
 
                 {vehicles.length > 0 ? (
                   <View style={styles.selectionGroup}>
-                    <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
-                      Vehicle
-                    </ThemedText>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.selectionScroll}
-                    >
-                      {vehicles.map((vehicle) => (
-                        <Pressable
-                          key={vehicle.id}
-                          style={[
-                            styles.selectionChip,
-                            {
-                              backgroundColor: selectedVehicleId === vehicle.id ? theme.accent : theme.backgroundDefault,
-                              borderColor: selectedVehicleId === vehicle.id ? theme.accent : theme.border,
-                            },
-                          ]}
-                          onPress={() => setSelectedVehicleId(vehicle.id)}
-                          testID={`select-vehicle-${vehicle.id}`}
-                        >
-                          <Feather
-                            name="truck"
-                            size={14}
-                            color={selectedVehicleId === vehicle.id ? theme.buttonText : theme.textSecondary}
+                    <View style={styles.pickerLabelRow}>
+                      <Feather name="truck" size={16} color={theme.textSecondary} />
+                      <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
+                        Vehicle
+                      </ThemedText>
+                    </View>
+                    <View style={[styles.pickerContainer, { backgroundColor: theme.backgroundDefault, borderColor: theme.border }]}>
+                      <Picker
+                        selectedValue={selectedVehicleId}
+                        onValueChange={(value) => setSelectedVehicleId(value)}
+                        style={[styles.picker, { color: theme.text }]}
+                        dropdownIconColor={theme.textSecondary}
+                        testID="picker-vehicle"
+                      >
+                        {vehicles.map((vehicle) => (
+                          <Picker.Item
+                            key={vehicle.id}
+                            label={vehicle.numberPlate}
+                            value={vehicle.id}
                           />
-                          <ThemedText
-                            type="small"
-                            style={{
-                              color: selectedVehicleId === vehicle.id ? theme.buttonText : theme.text,
-                              fontWeight: selectedVehicleId === vehicle.id ? "600" : "400",
-                            }}
-                          >
-                            {vehicle.numberPlate}
-                          </ThemedText>
-                        </Pressable>
-                      ))}
-                    </ScrollView>
+                        ))}
+                      </Picker>
+                    </View>
                   </View>
                 ) : null}
               </View>
@@ -565,19 +536,19 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 1,
     fontWeight: "600",
-    marginLeft: Spacing.xs,
   },
-  selectionScroll: {
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.xs,
-  },
-  selectionChip: {
+  pickerLabelRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    borderRadius: BorderRadius.full,
+    marginLeft: Spacing.xs,
+  },
+  pickerContainer: {
     borderWidth: 1,
+    borderRadius: BorderRadius.sm,
+    overflow: "hidden",
+  },
+  picker: {
+    height: 50,
   },
 });

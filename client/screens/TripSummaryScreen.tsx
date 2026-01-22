@@ -47,6 +47,7 @@ export default function TripSummaryScreen({
     const loadedTrip = await getTripById(tripId);
     if (loadedTrip) {
       setTrip(loadedTrip);
+      setIsLocked(loadedTrip.isLocked);
     }
   };
 
