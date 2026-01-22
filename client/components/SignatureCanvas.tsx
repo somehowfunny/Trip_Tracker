@@ -1,11 +1,12 @@
 import React, { useRef, useState, useCallback } from "react";
-import { View, StyleSheet, Dimensions } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { GestureDetector, Gesture } from "react-native-gesture-handler";
 import Svg, { Path } from "react-native-svg";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
+  runOnJS,
 } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/ThemedText";
@@ -44,30 +45,40 @@ export function SignatureCanvas({
     [onSignatureChange]
   );
 
+  const handleBegin = useCallback((x: number, y: number) => {
+    pathRef.current = `M${x},${y}`;
+    setCurrentPath(pathRef.current);
+  }, []);
+
+  const handleUpdate = useCallback((x: number, y: number) => {
+    pathRef.current += ` L${x},${y}`;
+    setCurrentPath(pathRef.current);
+  }, []);
+
+  const handleEnd = useCallback(() => {
+    if (pathRef.current) {
+      setPaths((prev) => {
+        const newPaths = [...prev, pathRef.current];
+        updateSignature(newPaths, "");
+        return newPaths;
+      });
+      pathRef.current = "";
+      setCurrentPath("");
+    }
+  }, [updateSignature]);
+
   const panGesture = Gesture.Pan()
     .enabled(!disabled)
     .onBegin((event) => {
       scale.value = withSpring(0.98, { damping: 15, stiffness: 150 });
-      const x = event.x;
-      const y = event.y;
-      pathRef.current = `M${x},${y}`;
-      setCurrentPath(pathRef.current);
+      runOnJS(handleBegin)(event.x, event.y);
     })
     .onUpdate((event) => {
-      const x = event.x;
-      const y = event.y;
-      pathRef.current += ` L${x},${y}`;
-      setCurrentPath(pathRef.current);
+      runOnJS(handleUpdate)(event.x, event.y);
     })
     .onEnd(() => {
       scale.value = withSpring(1, { damping: 15, stiffness: 150 });
-      if (pathRef.current) {
-        const newPaths = [...paths, pathRef.current];
-        setPaths(newPaths);
-        updateSignature(newPaths, "");
-        pathRef.current = "";
-        setCurrentPath("");
-      }
+      runOnJS(handleEnd)();
     });
 
   const allPathsString = [...paths, currentPath].filter(Boolean).join(" ");
