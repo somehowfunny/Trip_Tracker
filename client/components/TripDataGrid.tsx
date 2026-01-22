@@ -1,5 +1,6 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Pressable, Linking, Platform } from "react-native";
+import { Feather } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
@@ -13,20 +14,27 @@ interface TripDataGridProps {
   endLocation: string;
   durationMs: number;
   distanceKm: number;
+  startCoords?: { latitude: number; longitude: number } | null;
+  endCoords?: { latitude: number; longitude: number } | null;
+  showMapButtons?: boolean;
 }
 
 function DataCell({
   label,
   value,
   subValue,
+  onPress,
+  showMapIcon,
 }: {
   label: string;
   value: string;
   subValue?: string;
+  onPress?: () => void;
+  showMapIcon?: boolean;
 }) {
   const { theme } = useTheme();
 
-  return (
+  const content = (
     <View style={styles.cell}>
       <ThemedText
         style={[styles.cellLabel, { color: theme.textSecondary }]}
@@ -34,9 +42,25 @@ function DataCell({
       >
         {label}
       </ThemedText>
-      <ThemedText style={styles.cellValue} type="body">
-        {value}
-      </ThemedText>
+      <View style={styles.cellValueRow}>
+        <ThemedText 
+          style={[
+            styles.cellValue, 
+            onPress ? { color: theme.link } : null
+          ]} 
+          type="body"
+        >
+          {value}
+        </ThemedText>
+        {showMapIcon ? (
+          <Feather 
+            name="external-link" 
+            size={14} 
+            color={theme.link} 
+            style={styles.mapIcon}
+          />
+        ) : null}
+      </View>
       {subValue ? (
         <ThemedText
           style={[styles.cellSubValue, { color: theme.textSecondary }]}
@@ -47,6 +71,39 @@ function DataCell({
       ) : null}
     </View>
   );
+
+  if (onPress) {
+    return (
+      <Pressable 
+        onPress={onPress} 
+        style={({ pressed }) => [
+          styles.pressable,
+          pressed ? { opacity: 0.6 } : null
+        ]}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
+  return content;
+}
+
+function openInGoogleMaps(latitude: number, longitude: number, label: string) {
+  const url = Platform.select({
+    ios: `maps://app?daddr=${latitude},${longitude}&ll=${latitude},${longitude}`,
+    android: `geo:${latitude},${longitude}?q=${latitude},${longitude}(${encodeURIComponent(label)})`,
+    default: `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`,
+  });
+
+  Linking.canOpenURL(url).then((supported) => {
+    if (supported) {
+      Linking.openURL(url);
+    } else {
+      const webUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+      Linking.openURL(webUrl);
+    }
+  });
 }
 
 export function TripDataGrid({
@@ -56,10 +113,25 @@ export function TripDataGrid({
   endLocation,
   durationMs,
   distanceKm,
+  startCoords,
+  endCoords,
+  showMapButtons = false,
 }: TripDataGridProps) {
   const { theme } = useTheme();
   const start = formatDateTime(startTime);
   const end = formatDateTime(endTime);
+
+  const handleStartLocationPress = () => {
+    if (startCoords) {
+      openInGoogleMaps(startCoords.latitude, startCoords.longitude, "Start Location");
+    }
+  };
+
+  const handleEndLocationPress = () => {
+    if (endCoords) {
+      openInGoogleMaps(endCoords.latitude, endCoords.longitude, "End Location");
+    }
+  };
 
   return (
     <View
@@ -71,8 +143,18 @@ export function TripDataGrid({
       </View>
       <View style={[styles.divider, { backgroundColor: theme.border }]} />
       <View style={styles.row}>
-        <DataCell label="From" value={startLocation} />
-        <DataCell label="To" value={endLocation} />
+        <DataCell 
+          label="From" 
+          value={startLocation} 
+          onPress={showMapButtons && startCoords ? handleStartLocationPress : undefined}
+          showMapIcon={showMapButtons && !!startCoords}
+        />
+        <DataCell 
+          label="To" 
+          value={endLocation}
+          onPress={showMapButtons && endCoords ? handleEndLocationPress : undefined}
+          showMapIcon={showMapButtons && !!endCoords}
+        />
       </View>
       <View style={[styles.divider, { backgroundColor: theme.border }]} />
       <View style={styles.row}>
@@ -98,14 +180,24 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
   },
+  pressable: {
+    flex: 1,
+  },
   cellLabel: {
     fontWeight: "600",
     marginBottom: Spacing.xs,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
+  cellValueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   cellValue: {
     fontWeight: "500",
+  },
+  mapIcon: {
+    marginLeft: Spacing.xs,
   },
   cellSubValue: {
     marginTop: 2,

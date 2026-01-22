@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, ScrollView, Dimensions } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { RouteProp } from "@react-navigation/native";
@@ -119,6 +119,9 @@ export default function TripDetailScreen({ route }: TripDetailScreenProps) {
           endLocation={endLocationText}
           durationMs={effectiveDuration}
           distanceKm={trip.distanceKm}
+          startCoords={trip.startLocation}
+          endCoords={trip.endLocation}
+          showMapButtons={true}
         />
       </View>
 

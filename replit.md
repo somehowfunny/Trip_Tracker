@@ -42,10 +42,11 @@ MVP implementation with:
 ## Key Features
 1. GPS tracking with real-time location updates
 2. Automatic pause detection (no movement for 5 minutes)
-3. Route polyline display on map (when online)
+3. Route polyline display on map (when online, native only)
 4. Dual signature capture with SVG path storage
 5. Trip locking with signature validation
 6. Offline mode support (tracking works without map)
+7. Clickable coordinates in Trip Details - opens Google Maps/Apple Maps
 
 ## User Preferences
 - Professional, utilitarian design aesthetic
