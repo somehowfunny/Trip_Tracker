@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { View, StyleSheet, Platform, Image, Alert, Linking } from "react-native";
+import { View, StyleSheet, Platform, Image, Alert, Linking, Pressable, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
+import { Feather } from "@expo/vector-icons";
 
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing } from "@/constants/theme";
+import { Spacing, BorderRadius } from "@/constants/theme";
 import { GPSStatusIndicator } from "@/components/GPSStatusIndicator";
 import { TripTypeButtons } from "@/components/TripTypeButtons";
 import { EndTripButton } from "@/components/EndTripButton";
@@ -16,8 +18,16 @@ import { TrackingDisplay } from "@/components/TrackingDisplay";
 import { ThemedText } from "@/components/ThemedText";
 import { MapViewWrapper } from "@/components/MapViewWrapper";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
-import { Trip, LocationPoint, TrackingStatus, TripType } from "@/types/trip";
-import { generateTripId, calculateDistance, saveTrip } from "@/lib/storage";
+import { Trip, LocationPoint, TrackingStatus, TripType, Driver, Vehicle } from "@/types/trip";
+import {
+  generateTripId,
+  calculateDistance,
+  saveTrip,
+  getDrivers,
+  getVehicles,
+  getTripDefaults,
+  saveTripDefaults,
+} from "@/lib/storage";
 
 const PAUSE_THRESHOLD_MS = 5 * 60 * 1000;
 const LOCATION_UPDATE_INTERVAL = 5000;
@@ -44,6 +54,11 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
   const [currentLocation, setCurrentLocation] = useState<LocationPoint | null>(null);
   const [routeCoordinates, setRouteCoordinates] = useState<Array<{ latitude: number; longitude: number }>>([]);
 
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
+
   const locationSubscription = useRef<Location.LocationSubscription | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastMovementTime = useRef<number>(Date.now());
@@ -62,6 +77,33 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
       }
     };
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const loadData = async () => {
+        const [loadedDrivers, loadedVehicles, defaults] = await Promise.all([
+          getDrivers(),
+          getVehicles(),
+          getTripDefaults(),
+        ]);
+        setDrivers(loadedDrivers);
+        setVehicles(loadedVehicles);
+
+        if (defaults.driverId && loadedDrivers.some((d) => d.id === defaults.driverId)) {
+          setSelectedDriverId(defaults.driverId);
+        } else if (loadedDrivers.length > 0) {
+          setSelectedDriverId(loadedDrivers[0].id);
+        }
+
+        if (defaults.vehicleId && loadedVehicles.some((v) => v.id === defaults.vehicleId)) {
+          setSelectedVehicleId(defaults.vehicleId);
+        } else if (loadedVehicles.length > 0) {
+          setSelectedVehicleId(loadedVehicles[0].id);
+        }
+      };
+      loadData();
+    }, [])
+  );
 
   useEffect(() => {
     if (permission?.granted) {
@@ -159,6 +201,21 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
       return;
     }
 
+    if (drivers.length > 0 && !selectedDriverId) {
+      Alert.alert("Driver Required", "Please select a driver before starting.");
+      return;
+    }
+
+    if (vehicles.length > 0 && !selectedVehicleId) {
+      Alert.alert("Vehicle Required", "Please select a vehicle before starting.");
+      return;
+    }
+
+    await saveTripDefaults({
+      driverId: selectedDriverId,
+      vehicleId: selectedVehicleId,
+    });
+
     const newTrip: Trip = {
       id: generateTripId(),
       tripType,
@@ -174,6 +231,8 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
       coDriverSignature: null,
       isLocked: false,
       createdAt: Date.now(),
+      driverId: selectedDriverId,
+      vehicleId: selectedVehicleId,
     };
 
     routeRef.current = [currentLocation];
@@ -331,6 +390,96 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
 
         {trackingStatus === "idle" ? (
           <View style={styles.idleContent}>
+            {(drivers.length > 0 || vehicles.length > 0) ? (
+              <View style={styles.selectionContainer}>
+                {drivers.length > 0 ? (
+                  <View style={styles.selectionGroup}>
+                    <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
+                      Driver
+                    </ThemedText>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.selectionScroll}
+                    >
+                      {drivers.map((driver) => (
+                        <Pressable
+                          key={driver.id}
+                          style={[
+                            styles.selectionChip,
+                            {
+                              backgroundColor: selectedDriverId === driver.id ? theme.accent : theme.backgroundDefault,
+                              borderColor: selectedDriverId === driver.id ? theme.accent : theme.border,
+                            },
+                          ]}
+                          onPress={() => setSelectedDriverId(driver.id)}
+                          testID={`select-driver-${driver.id}`}
+                        >
+                          <Feather
+                            name="user"
+                            size={14}
+                            color={selectedDriverId === driver.id ? theme.buttonText : theme.textSecondary}
+                          />
+                          <ThemedText
+                            type="small"
+                            style={{
+                              color: selectedDriverId === driver.id ? theme.buttonText : theme.text,
+                              fontWeight: selectedDriverId === driver.id ? "600" : "400",
+                            }}
+                          >
+                            {driver.firstName} {driver.lastName}
+                          </ThemedText>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  </View>
+                ) : null}
+
+                {vehicles.length > 0 ? (
+                  <View style={styles.selectionGroup}>
+                    <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
+                      Vehicle
+                    </ThemedText>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.selectionScroll}
+                    >
+                      {vehicles.map((vehicle) => (
+                        <Pressable
+                          key={vehicle.id}
+                          style={[
+                            styles.selectionChip,
+                            {
+                              backgroundColor: selectedVehicleId === vehicle.id ? theme.accent : theme.backgroundDefault,
+                              borderColor: selectedVehicleId === vehicle.id ? theme.accent : theme.border,
+                            },
+                          ]}
+                          onPress={() => setSelectedVehicleId(vehicle.id)}
+                          testID={`select-vehicle-${vehicle.id}`}
+                        >
+                          <Feather
+                            name="truck"
+                            size={14}
+                            color={selectedVehicleId === vehicle.id ? theme.buttonText : theme.textSecondary}
+                          />
+                          <ThemedText
+                            type="small"
+                            style={{
+                              color: selectedVehicleId === vehicle.id ? theme.buttonText : theme.text,
+                              fontWeight: selectedVehicleId === vehicle.id ? "600" : "400",
+                            }}
+                          >
+                            {vehicle.numberPlate}
+                          </ThemedText>
+                        </Pressable>
+                      ))}
+                    </ScrollView>
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
+
             <TripTypeButtons
               onSelect={handleStartTrip}
               disabled={gpsStatus !== "acquired"}
@@ -403,5 +552,32 @@ const styles = StyleSheet.create({
   },
   endButtonContainer: {
     paddingHorizontal: Spacing.lg,
+  },
+  selectionContainer: {
+    width: "100%",
+    marginBottom: Spacing.xl,
+    gap: Spacing.lg,
+  },
+  selectionGroup: {
+    gap: Spacing.sm,
+  },
+  selectionLabel: {
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    fontWeight: "600",
+    marginLeft: Spacing.xs,
+  },
+  selectionScroll: {
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.xs,
+  },
+  selectionChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
   },
 });
