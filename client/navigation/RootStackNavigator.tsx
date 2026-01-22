@@ -1,4 +1,5 @@
 import React from "react";
+import { View, StyleSheet } from "react-native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HeaderButton } from "@react-navigation/elements";
 import { Feather } from "@expo/vector-icons";
@@ -7,15 +8,18 @@ import TrackingScreen from "@/screens/TrackingScreen";
 import TripSummaryScreen from "@/screens/TripSummaryScreen";
 import TripHistoryScreen from "@/screens/TripHistoryScreen";
 import TripDetailScreen from "@/screens/TripDetailScreen";
+import SettingsScreen from "@/screens/SettingsScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useTheme } from "@/hooks/useTheme";
+import { Spacing } from "@/constants/theme";
 
 export type RootStackParamList = {
   Tracking: undefined;
   TripSummary: { tripId: string };
   TripHistory: undefined;
   TripDetail: { tripId: string };
+  Settings: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -31,6 +35,15 @@ export default function RootStackNavigator() {
         component={TrackingScreen}
         options={({ navigation }) => ({
           headerTitle: () => <HeaderTitle title="Trip Tracker" />,
+          headerLeft: () => (
+            <HeaderButton
+              onPress={() => navigation.navigate("Settings")}
+              pressColor="transparent"
+              pressOpacity={0.4}
+            >
+              <Feather name="settings" size={22} color={theme.text} />
+            </HeaderButton>
+          ),
           headerRight: () => (
             <HeaderButton
               onPress={() => navigation.navigate("TripHistory")}
@@ -64,6 +77,13 @@ export default function RootStackNavigator() {
         component={TripDetailScreen}
         options={{
           headerTitle: "Trip Details",
+        }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{
+          headerTitle: "Settings",
         }}
       />
     </Stack.Navigator>
