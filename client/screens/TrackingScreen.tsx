@@ -50,6 +50,7 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
   const pauseStartTime = useRef<number | null>(null);
   const totalPausedMs = useRef<number>(0);
   const routeRef = useRef<LocationPoint[]>([]);
+  const isTrackingRef = useRef<boolean>(false);
 
   useEffect(() => {
     return () => {
@@ -105,7 +106,7 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
           setGpsAccuracy(location.coords.accuracy ?? undefined);
           setGpsStatus("acquired");
 
-          if (trackingStatus !== "idle" && currentTrip) {
+          if (isTrackingRef.current) {
             handleLocationUpdate(newPoint);
           }
         }
@@ -184,6 +185,7 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
     setTrackingStatus("tracking");
     setDurationMs(0);
     setDistanceKm(0);
+    isTrackingRef.current = true;
 
     timerRef.current = setInterval(() => {
       setDurationMs((prev) => prev + 1000);
@@ -219,6 +221,7 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
     setTrackingStatus("idle");
     setCurrentTrip(null);
     setRouteCoordinates([]);
+    isTrackingRef.current = false;
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
