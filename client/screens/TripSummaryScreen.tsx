@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, StyleSheet, Pressable, Alert, Dimensions } from "react-native";
+import { View, StyleSheet, Pressable, Alert, BackHandler, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
+import { Feather } from "@expo/vector-icons";
 
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -36,6 +37,7 @@ export default function TripSummaryScreen({
   const [hasDriverSigned, setHasDriverSigned] = useState(false);
   const [hasCoDriverSigned, setHasCoDriverSigned] = useState(false);
   const [signatureKey, setSignatureKey] = useState(0);
+  const [isLocked, setIsLocked] = useState(false);
 
   useEffect(() => {
     loadTrip();
@@ -98,8 +100,17 @@ export default function TripSummaryScreen({
     };
 
     await saveTrip(updatedTrip);
+    setTrip(updatedTrip);
+    setIsLocked(true);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    navigation.replace("Tracking");
+  };
+
+  const handleEnd = () => {
+    if (Platform.OS === "android") {
+      BackHandler.exitApp();
+    } else {
+      navigation.replace("Tracking");
+    }
   };
 
   if (!trip) {
@@ -121,6 +132,51 @@ export default function TripSummaryScreen({
   const endLocationText = trip.endLocation
     ? `${trip.endLocation.latitude.toFixed(4)}, ${trip.endLocation.longitude.toFixed(4)}`
     : "Unknown";
+
+  if (isLocked) {
+    return (
+      <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
+        <View style={styles.lockedContent}>
+          <View style={[styles.lockedBadge, { backgroundColor: theme.accent }]}>
+            <Feather name="check-circle" size={24} color={theme.buttonText} />
+            <ThemedText style={[styles.lockedBadgeText, { color: theme.buttonText }]} type="h4">
+              Trip Locked
+            </ThemedText>
+          </View>
+
+          <View style={[styles.typeBadge, { backgroundColor: trip.tripType === "business" ? theme.tripBusiness : theme.tripPrivate }]}>
+            <Feather name={trip.tripType === "business" ? "briefcase" : "home"} size={16} color={theme.buttonText} />
+            <ThemedText style={[styles.typeBadgeText, { color: theme.buttonText }]} type="body">
+              {trip.tripType === "business" ? "Business Trip" : "Private Trip"}
+            </ThemedText>
+          </View>
+
+          <View style={styles.summaryCard}>
+            <TripDataGrid
+              startTime={trip.startTime}
+              endTime={trip.endTime || Date.now()}
+              startLocation={startLocationText}
+              endLocation={endLocationText}
+              durationMs={effectiveDuration}
+              distanceKm={trip.distanceKm}
+            />
+          </View>
+        </View>
+
+        <View style={[styles.endButtonContainer, { paddingBottom: insets.bottom + Spacing.lg }]}>
+          <Pressable
+            style={[styles.endButton, { backgroundColor: theme.accent }]}
+            onPress={handleEnd}
+          >
+            <Feather name="power" size={24} color={theme.buttonText} />
+            <ThemedText style={[styles.endButtonText, { color: theme.buttonText }]} type="h4">
+              END
+            </ThemedText>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
@@ -244,5 +300,55 @@ const styles = StyleSheet.create({
   },
   hintText: {
     textAlign: "center",
+  },
+  lockedContent: {
+    flex: 1,
+    padding: Spacing.lg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  lockedBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing["2xl"],
+    borderRadius: BorderRadius.full,
+    marginBottom: Spacing.xl,
+  },
+  lockedBadgeText: {
+    fontWeight: "700",
+  },
+  typeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.full,
+    marginBottom: Spacing["2xl"],
+  },
+  typeBadgeText: {
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  summaryCard: {
+    width: "100%",
+  },
+  endButtonContainer: {
+    paddingHorizontal: Spacing.lg,
+  },
+  endButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Spacing.md,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.sm,
+  },
+  endButtonText: {
+    fontWeight: "700",
+    letterSpacing: 2,
   },
 });

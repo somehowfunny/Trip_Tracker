@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback } from "react";
+import React, { useRef, useState, useCallback, useEffect } from "react";
 import { View, StyleSheet } from "react-native";
 import { GestureDetector, Gesture } from "react-native-gesture-handler";
 import Svg, { Path } from "react-native-svg";
@@ -29,10 +29,20 @@ export function SignatureCanvas({
   const [currentPath, setCurrentPath] = useState<string>("");
   const pathRef = useRef<string>("");
   const scale = useSharedValue(1);
+  const isFirstRender = useRef(true);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    const allPaths = paths.join(" ");
+    onSignatureChange(paths.length > 0, allPaths);
+  }, [paths, onSignatureChange]);
 
   const handleBegin = useCallback((x: number, y: number) => {
     pathRef.current = `M${x},${y}`;
@@ -49,14 +59,9 @@ export function SignatureCanvas({
       const currentPathData = pathRef.current;
       pathRef.current = "";
       setCurrentPath("");
-      setPaths((prev) => {
-        const newPaths = [...prev, currentPathData];
-        const allPaths = newPaths.join(" ");
-        onSignatureChange(true, allPaths);
-        return newPaths;
-      });
+      setPaths((prev) => [...prev, currentPathData]);
     }
-  }, [onSignatureChange]);
+  }, []);
 
   const panGesture = Gesture.Pan()
     .enabled(!disabled)
