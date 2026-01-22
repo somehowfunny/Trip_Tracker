@@ -7,6 +7,19 @@ export interface LocationPoint {
 
 export type TripType = "business" | "private";
 
+export interface Driver {
+  id: string;
+  firstName: string;
+  lastName: string;
+  createdAt: number;
+}
+
+export interface Vehicle {
+  id: string;
+  numberPlate: string;
+  createdAt: number;
+}
+
 export interface Trip {
   id: string;
   tripType: TripType;
@@ -22,6 +35,8 @@ export interface Trip {
   coDriverSignature: string | null;
   isLocked: boolean;
   createdAt: number;
+  driverId: string | null;
+  vehicleId: string | null;
 }
 
 export interface TripSummary {
