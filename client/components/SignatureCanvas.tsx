@@ -17,17 +17,15 @@ interface SignatureCanvasProps {
   label: string;
   onSignatureChange: (hasSignature: boolean, pathData: string) => void;
   disabled?: boolean;
-  initialPath?: string;
 }
 
 export function SignatureCanvas({
   label,
   onSignatureChange,
   disabled = false,
-  initialPath,
 }: SignatureCanvasProps) {
   const { theme } = useTheme();
-  const [paths, setPaths] = useState<string[]>(initialPath ? [initialPath] : []);
+  const [paths, setPaths] = useState<string[]>([]);
   const [currentPath, setCurrentPath] = useState<string>("");
   const pathRef = useRef<string>("");
   const scale = useSharedValue(1);
@@ -35,15 +33,6 @@ export function SignatureCanvas({
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
-
-  const updateSignature = useCallback(
-    (newPaths: string[], current: string) => {
-      const allPaths = [...newPaths, current].filter(Boolean).join(" ");
-      const hasSignature = allPaths.length > 0;
-      onSignatureChange(hasSignature, allPaths);
-    },
-    [onSignatureChange]
-  );
 
   const handleBegin = useCallback((x: number, y: number) => {
     pathRef.current = `M${x},${y}`;
@@ -57,15 +46,17 @@ export function SignatureCanvas({
 
   const handleEnd = useCallback(() => {
     if (pathRef.current) {
-      setPaths((prev) => {
-        const newPaths = [...prev, pathRef.current];
-        updateSignature(newPaths, "");
-        return newPaths;
-      });
+      const currentPathData = pathRef.current;
       pathRef.current = "";
       setCurrentPath("");
+      setPaths((prev) => {
+        const newPaths = [...prev, currentPathData];
+        const allPaths = newPaths.join(" ");
+        onSignatureChange(true, allPaths);
+        return newPaths;
+      });
     }
-  }, [updateSignature]);
+  }, [onSignatureChange]);
 
   const panGesture = Gesture.Pan()
     .enabled(!disabled)

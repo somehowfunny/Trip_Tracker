@@ -35,6 +35,7 @@ export default function TripSummaryScreen({
   const [coDriverSignature, setCoDriverSignature] = useState<string>("");
   const [hasDriverSigned, setHasDriverSigned] = useState(false);
   const [hasCoDriverSigned, setHasCoDriverSigned] = useState(false);
+  const [signatureKey, setSignatureKey] = useState(0);
 
   useEffect(() => {
     loadTrip();
@@ -77,6 +78,7 @@ export default function TripSummaryScreen({
             setCoDriverSignature("");
             setHasDriverSigned(false);
             setHasCoDriverSigned(false);
+            setSignatureKey((prev) => prev + 1);
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
           },
         },
@@ -138,15 +140,15 @@ export default function TripSummaryScreen({
       <View style={styles.lowerHalf}>
         <View style={styles.signatureRow}>
           <SignatureCanvas
+            key={`driver-${signatureKey}`}
             label="Driver Signature"
             onSignatureChange={handleDriverSignatureChange}
-            initialPath={driverSignature}
           />
           <View style={[styles.verticalDivider, { backgroundColor: theme.border }]} />
           <SignatureCanvas
+            key={`codriver-${signatureKey}`}
             label="Co-Driver Signature"
             onSignatureChange={handleCoDriverSignatureChange}
-            initialPath={coDriverSignature}
           />
         </View>
 
