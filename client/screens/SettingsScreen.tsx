@@ -8,6 +8,7 @@ import {
   Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeaderHeight } from "@react-navigation/elements";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 
@@ -28,6 +29,7 @@ import {
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const { theme } = useTheme();
 
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -125,7 +127,7 @@ export default function SettingsScreen() {
     <ScrollView
       style={[styles.container, { backgroundColor: theme.backgroundRoot }]}
       contentContainerStyle={{
-        paddingTop: Spacing.lg,
+        paddingTop: headerHeight + Spacing.lg,
         paddingBottom: insets.bottom + Spacing["2xl"],
         paddingHorizontal: Spacing.lg,
       }}
