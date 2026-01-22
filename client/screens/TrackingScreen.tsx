@@ -7,8 +7,6 @@ import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import { Feather } from "@expo/vector-icons";
-import { Picker } from "@react-native-picker/picker";
 
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -18,6 +16,7 @@ import { EndTripButton } from "@/components/EndTripButton";
 import { TrackingDisplay } from "@/components/TrackingDisplay";
 import { ThemedText } from "@/components/ThemedText";
 import { MapViewWrapper } from "@/components/MapViewWrapper";
+import { DropdownPicker } from "@/components/DropdownPicker";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { Trip, LocationPoint, TrackingStatus, TripType, Driver, Vehicle } from "@/types/trip";
 import {
@@ -394,59 +393,33 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
             {(drivers.length > 0 || vehicles.length > 0) ? (
               <View style={styles.selectionContainer}>
                 {drivers.length > 0 ? (
-                  <View style={styles.selectionGroup}>
-                    <View style={styles.pickerLabelRow}>
-                      <Feather name="user" size={16} color={theme.textSecondary} />
-                      <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
-                        Driver
-                      </ThemedText>
-                    </View>
-                    <View style={[styles.pickerContainer, { backgroundColor: theme.backgroundDefault, borderColor: theme.border }]}>
-                      <Picker
-                        selectedValue={selectedDriverId}
-                        onValueChange={(value) => setSelectedDriverId(value)}
-                        style={[styles.picker, { color: theme.text }]}
-                        dropdownIconColor={theme.textSecondary}
-                        testID="picker-driver"
-                      >
-                        {drivers.map((driver) => (
-                          <Picker.Item
-                            key={driver.id}
-                            label={`${driver.firstName} ${driver.lastName}`}
-                            value={driver.id}
-                          />
-                        ))}
-                      </Picker>
-                    </View>
-                  </View>
+                  <DropdownPicker
+                    label="Driver"
+                    icon="user"
+                    options={drivers.map((d) => ({
+                      label: `${d.firstName} ${d.lastName}`,
+                      value: d.id,
+                    }))}
+                    selectedValue={selectedDriverId}
+                    onValueChange={setSelectedDriverId}
+                    placeholder="Select driver..."
+                    testID="picker-driver"
+                  />
                 ) : null}
 
                 {vehicles.length > 0 ? (
-                  <View style={styles.selectionGroup}>
-                    <View style={styles.pickerLabelRow}>
-                      <Feather name="truck" size={16} color={theme.textSecondary} />
-                      <ThemedText type="small" style={[styles.selectionLabel, { color: theme.textSecondary }]}>
-                        Vehicle
-                      </ThemedText>
-                    </View>
-                    <View style={[styles.pickerContainer, { backgroundColor: theme.backgroundDefault, borderColor: theme.border }]}>
-                      <Picker
-                        selectedValue={selectedVehicleId}
-                        onValueChange={(value) => setSelectedVehicleId(value)}
-                        style={[styles.picker, { color: theme.text }]}
-                        dropdownIconColor={theme.textSecondary}
-                        testID="picker-vehicle"
-                      >
-                        {vehicles.map((vehicle) => (
-                          <Picker.Item
-                            key={vehicle.id}
-                            label={vehicle.numberPlate}
-                            value={vehicle.id}
-                          />
-                        ))}
-                      </Picker>
-                    </View>
-                  </View>
+                  <DropdownPicker
+                    label="Vehicle"
+                    icon="truck"
+                    options={vehicles.map((v) => ({
+                      label: v.numberPlate,
+                      value: v.id,
+                    }))}
+                    selectedValue={selectedVehicleId}
+                    onValueChange={setSelectedVehicleId}
+                    placeholder="Select vehicle..."
+                    testID="picker-vehicle"
+                  />
                 ) : null}
               </View>
             ) : null}
@@ -528,27 +501,5 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: Spacing.xl,
     gap: Spacing.lg,
-  },
-  selectionGroup: {
-    gap: Spacing.sm,
-  },
-  selectionLabel: {
-    textTransform: "uppercase",
-    letterSpacing: 1,
-    fontWeight: "600",
-  },
-  pickerLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.sm,
-    marginLeft: Spacing.xs,
-  },
-  pickerContainer: {
-    borderWidth: 1,
-    borderRadius: BorderRadius.sm,
-    overflow: "hidden",
-  },
-  picker: {
-    height: 50,
   },
 });
