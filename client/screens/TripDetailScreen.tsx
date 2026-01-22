@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { RouteProp } from "@react-navigation/native";
 import Svg, { Path } from "react-native-svg";
+import { Feather } from "@expo/vector-icons";
 
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
@@ -111,6 +112,32 @@ export default function TripDetailScreen({ route }: TripDetailScreenProps) {
         },
       ]}
     >
+      <View style={styles.tripTypeSection}>
+        <View
+          style={[
+            styles.typeBadge,
+            {
+              backgroundColor:
+                trip.tripType === "business"
+                  ? theme.tripBusiness
+                  : theme.tripPrivate,
+            },
+          ]}
+        >
+          <Feather
+            name={trip.tripType === "business" ? "briefcase" : "home"}
+            size={16}
+            color={theme.buttonText}
+          />
+          <ThemedText
+            style={[styles.typeBadgeText, { color: theme.buttonText }]}
+            type="body"
+          >
+            {trip.tripType === "business" ? "Business Trip" : "Private Trip"}
+          </ThemedText>
+        </View>
+      </View>
+
       <View style={styles.dataSection}>
         <TripDataGrid
           startTime={trip.startTime}
@@ -162,6 +189,23 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  tripTypeSection: {
+    marginBottom: Spacing.xl,
+    alignItems: "center",
+  },
+  typeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.full,
+  },
+  typeBadgeText: {
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   dataSection: {
     marginBottom: Spacing.xl,

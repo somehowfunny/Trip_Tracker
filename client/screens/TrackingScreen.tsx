@@ -10,13 +10,13 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing } from "@/constants/theme";
 import { GPSStatusIndicator } from "@/components/GPSStatusIndicator";
-import { StartButton } from "@/components/StartButton";
+import { TripTypeButtons } from "@/components/TripTypeButtons";
 import { EndTripButton } from "@/components/EndTripButton";
 import { TrackingDisplay } from "@/components/TrackingDisplay";
 import { ThemedText } from "@/components/ThemedText";
 import { MapViewWrapper } from "@/components/MapViewWrapper";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
-import { Trip, LocationPoint, TrackingStatus } from "@/types/trip";
+import { Trip, LocationPoint, TrackingStatus, TripType } from "@/types/trip";
 import { generateTripId, calculateDistance, saveTrip } from "@/lib/storage";
 
 const PAUSE_THRESHOLD_MS = 5 * 60 * 1000;
@@ -153,7 +153,7 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
     })));
   }, []);
 
-  const handleStartTrip = async () => {
+  const handleStartTrip = async (tripType: TripType) => {
     if (gpsStatus !== "acquired" || !currentLocation) {
       Alert.alert("GPS Required", "Please wait for GPS signal to be acquired.");
       return;
@@ -161,6 +161,7 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
 
     const newTrip: Trip = {
       id: generateTripId(),
+      tripType,
       startTime: Date.now(),
       endTime: null,
       startLocation: currentLocation,
@@ -275,9 +276,9 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
               This app needs GPS access to track your trips.
             </ThemedText>
             {permission.canAskAgain ? (
-              <StartButton onPress={requestPermission} disabled={false} />
+              <TripTypeButtons onSelect={requestPermission as any} disabled={false} />
             ) : Platform.OS !== "web" ? (
-              <StartButton onPress={openSettings} disabled={false} />
+              <TripTypeButtons onSelect={openSettings as any} disabled={false} />
             ) : (
               <ThemedText type="small" style={{ color: theme.textSecondary }}>
                 Please use Expo Go on your phone to access GPS features.
@@ -330,15 +331,15 @@ export default function TrackingScreen({ navigation }: TrackingScreenProps) {
 
         {trackingStatus === "idle" ? (
           <View style={styles.idleContent}>
-            <StartButton
-              onPress={handleStartTrip}
+            <TripTypeButtons
+              onSelect={handleStartTrip}
               disabled={gpsStatus !== "acquired"}
             />
             <ThemedText
               type="small"
               style={[styles.readyText, { color: theme.textSecondary }]}
             >
-              {gpsStatus === "acquired" ? "Ready to Track" : "Waiting for GPS..."}
+              {gpsStatus === "acquired" ? "Select trip type to start" : "Waiting for GPS..."}
             </ThemedText>
           </View>
         ) : (

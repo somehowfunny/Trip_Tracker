@@ -5,8 +5,11 @@ export interface LocationPoint {
   speed: number | null;
 }
 
+export type TripType = "business" | "private";
+
 export interface Trip {
   id: string;
+  tripType: TripType;
   startTime: number;
   endTime: number | null;
   startLocation: LocationPoint | null;

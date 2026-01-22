@@ -51,9 +51,34 @@ export function TripCard({ trip, onPress }: TripCardProps) {
       ]}
     >
       <View style={styles.header}>
-        <ThemedText style={styles.date} type="h4">
-          {startDateTime.date}
-        </ThemedText>
+        <View style={styles.headerLeft}>
+          <View
+            style={[
+              styles.typeBadge,
+              {
+                backgroundColor:
+                  trip.tripType === "business"
+                    ? theme.tripBusiness
+                    : theme.tripPrivate,
+              },
+            ]}
+          >
+            <Feather
+              name={trip.tripType === "business" ? "briefcase" : "home"}
+              size={12}
+              color={theme.buttonText}
+            />
+            <ThemedText
+              style={[styles.typeBadgeText, { color: theme.buttonText }]}
+              type="caption"
+            >
+              {trip.tripType === "business" ? "Business" : "Private"}
+            </ThemedText>
+          </View>
+          <ThemedText style={styles.date} type="h4">
+            {startDateTime.date}
+          </ThemedText>
+        </View>
         <Feather name="chevron-right" size={20} color={theme.textSecondary} />
       </View>
 
@@ -118,6 +143,24 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: Spacing.md,
+  },
+  headerLeft: {
+    flexDirection: "column",
+    gap: Spacing.xs,
+  },
+  typeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.xs,
+    paddingVertical: 2,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.full,
+    alignSelf: "flex-start",
+  },
+  typeBadgeText: {
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   date: {
     fontWeight: "600",
