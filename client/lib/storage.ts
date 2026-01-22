@@ -1,7 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Trip } from "@/types/trip";
+import { Trip, Driver, Vehicle } from "@/types/trip";
 
 const TRIPS_KEY = "@car_tracker_trips";
+const DRIVERS_KEY = "@car_tracker_drivers";
+const VEHICLES_KEY = "@car_tracker_vehicles";
+const DEFAULTS_KEY = "@car_tracker_defaults";
 
 export async function getTrips(): Promise<Trip[]> {
   try {
@@ -109,4 +112,139 @@ export function calculateDistance(
 
 function toRad(deg: number): number {
   return deg * (Math.PI / 180);
+}
+
+export async function getDrivers(): Promise<Driver[]> {
+  try {
+    const data = await AsyncStorage.getItem(DRIVERS_KEY);
+    if (data) {
+      return JSON.parse(data);
+    }
+    return [];
+  } catch (error) {
+    console.error("Error loading drivers:", error);
+    return [];
+  }
+}
+
+export async function saveDriver(driver: Driver): Promise<void> {
+  try {
+    const drivers = await getDrivers();
+    const existingIndex = drivers.findIndex((d) => d.id === driver.id);
+    if (existingIndex >= 0) {
+      drivers[existingIndex] = driver;
+    } else {
+      drivers.push(driver);
+    }
+    await AsyncStorage.setItem(DRIVERS_KEY, JSON.stringify(drivers));
+  } catch (error) {
+    console.error("Error saving driver:", error);
+    throw error;
+  }
+}
+
+export async function deleteDriver(driverId: string): Promise<void> {
+  try {
+    const drivers = await getDrivers();
+    const filtered = drivers.filter((d) => d.id !== driverId);
+    await AsyncStorage.setItem(DRIVERS_KEY, JSON.stringify(filtered));
+  } catch (error) {
+    console.error("Error deleting driver:", error);
+    throw error;
+  }
+}
+
+export function generateDriverId(): string {
+  return `driver_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+export async function getVehicles(): Promise<Vehicle[]> {
+  try {
+    const data = await AsyncStorage.getItem(VEHICLES_KEY);
+    if (data) {
+      return JSON.parse(data);
+    }
+    return [];
+  } catch (error) {
+    console.error("Error loading vehicles:", error);
+    return [];
+  }
+}
+
+export async function saveVehicle(vehicle: Vehicle): Promise<void> {
+  try {
+    const vehicles = await getVehicles();
+    const existingIndex = vehicles.findIndex((v) => v.id === vehicle.id);
+    if (existingIndex >= 0) {
+      vehicles[existingIndex] = vehicle;
+    } else {
+      vehicles.push(vehicle);
+    }
+    await AsyncStorage.setItem(VEHICLES_KEY, JSON.stringify(vehicles));
+  } catch (error) {
+    console.error("Error saving vehicle:", error);
+    throw error;
+  }
+}
+
+export async function deleteVehicle(vehicleId: string): Promise<void> {
+  try {
+    const vehicles = await getVehicles();
+    const filtered = vehicles.filter((v) => v.id !== vehicleId);
+    await AsyncStorage.setItem(VEHICLES_KEY, JSON.stringify(filtered));
+  } catch (error) {
+    console.error("Error deleting vehicle:", error);
+    throw error;
+  }
+}
+
+export function generateVehicleId(): string {
+  return `vehicle_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+export interface TripDefaults {
+  driverId: string | null;
+  vehicleId: string | null;
+}
+
+export async function getTripDefaults(): Promise<TripDefaults> {
+  try {
+    const data = await AsyncStorage.getItem(DEFAULTS_KEY);
+    if (data) {
+      return JSON.parse(data);
+    }
+    return { driverId: null, vehicleId: null };
+  } catch (error) {
+    console.error("Error loading defaults:", error);
+    return { driverId: null, vehicleId: null };
+  }
+}
+
+export async function saveTripDefaults(defaults: TripDefaults): Promise<void> {
+  try {
+    await AsyncStorage.setItem(DEFAULTS_KEY, JSON.stringify(defaults));
+  } catch (error) {
+    console.error("Error saving defaults:", error);
+    throw error;
+  }
+}
+
+export async function getDriverById(driverId: string): Promise<Driver | null> {
+  try {
+    const drivers = await getDrivers();
+    return drivers.find((d) => d.id === driverId) || null;
+  } catch (error) {
+    console.error("Error getting driver:", error);
+    return null;
+  }
+}
+
+export async function getVehicleById(vehicleId: string): Promise<Vehicle | null> {
+  try {
+    const vehicles = await getVehicles();
+    return vehicles.find((v) => v.id === vehicleId) || null;
+  } catch (error) {
+    console.error("Error getting vehicle:", error);
+    return null;
+  }
 }
