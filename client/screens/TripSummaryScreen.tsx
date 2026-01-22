@@ -138,13 +138,13 @@ export default function TripSummaryScreen({
       <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
       <View style={styles.lowerHalf}>
-        <View style={styles.signatureRow}>
+        <View style={styles.signatureColumn}>
           <SignatureCanvas
             key={`driver-${signatureKey}`}
             label="Driver Signature"
             onSignatureChange={handleDriverSignatureChange}
           />
-          <View style={[styles.verticalDivider, { backgroundColor: theme.border }]} />
+          <View style={[styles.horizontalDivider, { backgroundColor: theme.border }]} />
           <SignatureCanvas
             key={`codriver-${signatureKey}`}
             label="Co-Driver Signature"
@@ -210,13 +210,13 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: Spacing.lg,
   },
-  signatureRow: {
+  signatureColumn: {
     flex: 1,
-    flexDirection: "row",
+    flexDirection: "column",
   },
-  verticalDivider: {
-    width: 1,
-    marginHorizontal: Spacing.md,
+  horizontalDivider: {
+    height: 1,
+    marginVertical: Spacing.md,
   },
   actionBar: {
     flexDirection: "row",
