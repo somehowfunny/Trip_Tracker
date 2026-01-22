@@ -12,15 +12,19 @@ MVP implementation with:
 - Local storage using AsyncStorage
 - Works offline (no map) and online (with map display)
 - Trip history with locked trip records
+- Business/Private trip type selection
+- Driver and vehicle management with default selection
+- Locked trip summary screen with END button
 
 ## Project Architecture
 
 ### Frontend (client/)
 - **Navigation**: Stack-only navigation (RootStackNavigator)
-  - TrackingScreen: Main GPS tracking with Start/End controls
-  - TripSummaryScreen: Trip data display + dual signature capture
+  - TrackingScreen: Main GPS tracking with driver/vehicle selection + Start/End controls
+  - TripSummaryScreen: Trip data display + dual signature capture + locked summary view
   - TripHistoryScreen: List of saved locked trips
   - TripDetailScreen: View completed trip details
+  - SettingsScreen: Driver and vehicle (number plate) management
 
 - **Components**:
   - SignatureCanvas: Touch-based signature capture using react-native-svg
@@ -47,6 +51,11 @@ MVP implementation with:
 5. Trip locking with signature validation
 6. Offline mode support (tracking works without map)
 7. Clickable coordinates in Trip Details - opens Google Maps/Apple Maps
+8. Business/Private trip type selection with color-coded badges
+9. Driver management (first/last name) with add/delete functionality
+10. Vehicle management (number plates) with add/delete functionality
+11. Default driver/vehicle selection remembered for subsequent trips
+12. Locked trip summary with END button (closes app on Android, returns to tracking on iOS)
 
 ## User Preferences
 - Professional, utilitarian design aesthetic
@@ -55,6 +64,13 @@ MVP implementation with:
 - iOS-first design
 
 ## Recent Changes
+- January 2026: Settings and driver/vehicle management
+  - Added Settings screen for managing drivers and vehicles
+  - Added driver/vehicle selection before starting trips
+  - Default selections remembered for subsequent trips
+  - Added locked trip summary screen with END button
+  - Business/Private trip type color-coded badges
+
 - January 2026: Initial MVP implementation
   - Created GPS tracking functionality
   - Implemented signature canvas
